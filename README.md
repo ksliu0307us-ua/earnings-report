@@ -1,11 +1,9 @@
-# Senior ML Engineer - GenAI Take-Home Assignment
+# ML Engineer - GenAI Take-Home Assignment
 
-## Multi-Agent Research & Analysis System
-
-**Time Estimate:** 1.5 - 2 hours  
+## Multi-Agent Research & Analysis System 
 **Submission Deadline:** 48 hours from receipt
 
-## Welcome! 👋
+## Welcome
 
 You're about to build a multi-agent orchestration system using LangGraph that analyzes company earnings reports. This assignment will showcase your ability to design, implement, and containerize a production-ready multi-agent workflow.
 
@@ -88,29 +86,6 @@ Create a `SOLUTION.md` file where you'll explain:
 - `requirements.txt` - All the Python dependencies you'll need
 - `Dockerfile.template` - Docker template for you to complete
 
-## Evaluation Criteria
-
-### Technical Implementation (40%)
-- Clean, modular code structure
-- Proper use of LangGraph features
-- Effective state management
-- Error handling
-
-### System Design (30%)
-- Agent responsibility separation
-- Workflow orchestration logic
-- Scalability considerations
-
-### Production Readiness (20%)
-- Containerization quality
-- Configuration management
-- Logging and monitoring considerations
-
-### Documentation (10%)
-- Clarity of architecture explanation
-- Thoughtfulness of production considerations
-- Practical improvement suggestions
-
 ## How to Submit Your Solution
 
 1. Complete your implementation in the provided structure
@@ -183,6 +158,4 @@ curl -X POST http://localhost:8000/analyze \
 
 If something isn't clear, document your assumptions in `SOLUTION.md` and proceed with your best interpretation. We'd rather see how you think through ambiguity than have you stuck.
 
----
 
-**Good luck! We're excited to see how you approach multi-agent orchestration. Show us what you've got! 🚀**

@@ -226,5 +226,3 @@ class ExampleAgent(BaseAgent):
 # 2. DataExtractorAgent - extracts financial metrics
 # 3. SentimentAnalysisAgent - analyzes sentiment and tone
 # 4. SummaryAgent - generates executive summary
-#
-# Tip: Start with the CoordinatorAgent, as it's the brain of your system!
