@@ -1,4 +1,4 @@
-version: '3.8'
+# Note: version is obsolete in newer docker-compose, but kept for compatibility
 
 services:
   earnings-analyzer:
@@ -12,7 +12,8 @@ services:
       - HOST=0.0.0.0
       - LOG_LEVEL=INFO
       # Add your LLM API keys here or use .env file
-      # - OPENAI_API_KEY=${OPENAI_API_KEY}
+      # docker-compose automatically reads .env file
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       # - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
     volumes:
       # Mount local data directory for easy testing

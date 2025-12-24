@@ -20,6 +20,10 @@ import os
 from datetime import datetime
 import asyncio
 from pathlib import Path
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
 
 # Configure logging
 logging.basicConfig(
@@ -81,19 +85,19 @@ def initialize_agents():
     
     logger.info("Initializing agents...")
     
-    # TODO: Initialize your agents here
-    # Example structure:
-    # agents['coordinator'] = CoordinatorAgent()
-    # agents['data_extractor'] = DataExtractorAgent()
-    # agents['sentiment'] = SentimentAnalysisAgent()
-    # agents['summary'] = SummaryAgent()
+    from src.agents import (
+        CoordinatorAgent,
+        DataExtractorAgent,
+        SentimentAnalysisAgent,
+        SummaryAgent
+    )
     
-    # These are placeholders - replace with your actual agents!
+    # Initialize agents with configuration
     agents = {
-        'coordinator': 'placeholder',
-        'data_extractor': 'placeholder',
-        'sentiment_analyzer': 'placeholder',
-        'summary_generator': 'placeholder'
+        'coordinator': CoordinatorAgent(),
+        'data_extractor': DataExtractorAgent(),
+        'sentiment_analyzer': SentimentAnalysisAgent(),
+        'summary_generator': SummaryAgent()
     }
     
     logger.info(f"Initialized {len(agents)} agents")
@@ -116,25 +120,16 @@ def setup_langgraph_workflow():
     
     logger.info("Setting up LangGraph workflow...")
     
-    # TODO: Implement your LangGraph workflow here
-    # Here's a structure to get you started:
-    # from langgraph.graph import StateGraph, END
-    # 
-    # workflow = StateGraph(YourStateClass)  # Define your state class!
-    # workflow.add_node("coordinator", coordinator_node)
-    # workflow.add_node("data_extractor", data_extractor_node)
-    # workflow.add_node("sentiment", sentiment_node)
-    # workflow.add_node("summary", summary_node)
-    # 
-    # workflow.set_entry_point("coordinator")
-    # workflow.add_edge("coordinator", "data_extractor")
-    # workflow.add_edge("data_extractor", "sentiment")
-    # workflow.add_edge("sentiment", "summary")
-    # workflow.add_edge("summary", END)
-    # 
-    # compiled_workflow = workflow.compile()
+    from src.workflow import create_workflow
     
-    workflow = "placeholder_workflow"  # Replace this with your compiled workflow!
+    # Create workflow with initialized agents
+    workflow = create_workflow(
+        coordinator=agents['coordinator'],
+        data_extractor=agents['data_extractor'],
+        sentiment_analyzer=agents['sentiment_analyzer'],
+        summary_generator=agents['summary_generator']
+    )
+    
     logger.info("LangGraph workflow setup complete")
     return workflow
 
@@ -165,35 +160,42 @@ async def process_earnings_report(report_path: str, options: Dict[str, Any]) -> 
         logger.info(f"Processing report: {report_path}")
         logger.info(f"Report length: {len(report_content)} characters")
         
-        # TODO: This is where your magic happens!
-        # Here's what you need to do:
-        # 1. Execute your LangGraph workflow
-        # 2. Pass data between agents
-        # 3. Collect results from each agent
-        # 4. Handle errors and retries gracefully
+        # Execute the LangGraph workflow
+        if workflow is None:
+            raise RuntimeError("Workflow not initialized. Please restart the application.")
         
-        # Mock implementation for now
-        await asyncio.sleep(1)  # Simulating processing time
+        # Prepare initial state for the workflow
+        initial_state = {
+            "report_content": report_content,
+            "metadata": {},
+            "options": options,
+            "workflow_steps": [],
+            "completed_steps": [],
+            "agent_results": {},
+            "errors": [],
+            "final_result": {}
+        }
         
-        # TODO: Replace with your actual workflow execution
-        # Example:
-        # result = await workflow.ainvoke({
-        #     "report_content": report_content,
-        #     "options": options
-        # })
+        # Execute workflow
+        logger.info("Executing LangGraph workflow...")
+        final_state = await workflow.ainvoke(initial_state)
         
         processing_time = (datetime.now() - start_time).total_seconds()
         
-        # Mock result - replace this with your actual processing results!
-        result = {
-            "analysis_id": f"analysis_{datetime.now().timestamp()}",
-            "timestamp": datetime.now().isoformat(),
-            "company": "TechCorp International",
-            "period": "Q3 2024",
-            "agents_executed": list(agents.keys()),
-            "processing_time_seconds": processing_time,
-            "message": "TODO: Replace this with your actual agent processing results!"
-        }
+        # Extract final result from workflow state
+        if "final_result" in final_state and final_state["final_result"]:
+            result = final_state["final_result"]
+            result["processing_time_seconds"] = processing_time
+        else:
+            # Fallback if workflow didn't complete successfully
+            result = {
+                "analysis_id": f"analysis_{int(datetime.now().timestamp())}",
+                "timestamp": datetime.now().isoformat(),
+                "status": "partial",
+                "errors": final_state.get("errors", []),
+                "agent_results": final_state.get("agent_results", {}),
+                "processing_time_seconds": processing_time
+            }
         
         logger.info(f"Report processed successfully in {processing_time:.2f} seconds")
         return result
@@ -279,11 +281,17 @@ async def list_agents():
     """List all available agents and their status"""
     agent_info = []
     for name, agent in agents.items():
-        # TODO: Get actual status from your agents
+        if hasattr(agent, 'status'):
+            status = agent.status.value if hasattr(agent.status, 'value') else str(agent.status)
+        else:
+            status = "ready"
+        
+        description = agent.description if hasattr(agent, 'description') else f"Agent: {name}"
+        
         agent_info.append({
             "name": name,
-            "status": "ready",  # You might want to check agent.status here
-            "description": f"Agent: {name}"
+            "status": status,
+            "description": description
         })
     
     return {
